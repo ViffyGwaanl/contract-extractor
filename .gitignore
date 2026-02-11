@@ -1,0 +1,57 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+ENV/
+env/
+.venv/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+
+# Database
+*.db
+
+# Output (keep structure, ignore content)
+output/failed/
+output/ocr_cache/
+output/*.json
+output/*.html
+
+# Contracts (private)
+contracts/*.pdf
+contracts/*.jpg
+contracts/*.png
+
+# Secrets
+config.yaml
+.env
+*.key
+
+# Mobile build
+mobile/ios/ContractApp/*.xcodeproj
+mobile/ios/ContractApp/*.xcworkspace
+mobile/ios/ContractApp/Pods/
+mobile/ios/ContractApp/build/
+mobile/android/ContractApp/.gradle/
+mobile/android/ContractApp/app/build/
+mobile/android/ContractApp/local.properties
+
+# Temporary
+*.tmp
+*.temp

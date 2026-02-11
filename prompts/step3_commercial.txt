@@ -1,0 +1,94 @@
+## 任务：提取商务条款
+
+从合同文档中提取财务条款、支付安排、违约责任和争议解决机制。
+
+{context_section}
+
+## 提取规则
+
+金额提取规则：
+- 金额统一用字符串格式，保留原文精度（如"150000.00"不要变成"150000"）
+- 如果合同同时写了数字和大写金额，提取数字金额，在evidence中记录大写金额用于交叉验证
+- 框架协议或无固定金额的合同，total_amount填null，amount_type填"框架协议"或"单价合同"
+- 注意区分含税金额和不含税金额
+
+支付条款提取规则：
+- 按时间/里程碑顺序排列，用sequence字段标注顺序
+- percentage用小数表示（如0.5表示50%），不要用百分数
+- condition必须写清楚触发支付的具体条件
+- 如果支付条款中提到"收到发票后X个工作日内付款"，在payment_days中记录
+
+违约条款分类：
+- 逐条提取，每种违约情形单独一条
+- 明确区分是哪一方的违约责任
+- penalty_rate用小数表示（如0.001表示千分之一）
+
+## 输出格式
+
+{
+  "step": "step_3_commercial",
+  "version": "3.0",
+  "data": {
+    "contract_value": {
+      "total_amount": null,
+      "total_amount_cn": null,
+      "amount_type": null,
+      "currency": "CNY",
+      "tax_inclusive": null,
+      "tax_rate": null,
+      "exchange_rate_clause": null
+    },
+    "payment_method": null,
+    "payment_terms": [
+      {
+        "sequence": 1,
+        "stage": null,
+        "percentage": null,
+        "amount": null,
+        "condition": null,
+        "payment_days": null,
+        "currency": null
+      }
+    ],
+    "invoice_requirements": {
+      "invoice_type": null,
+      "tax_rate": null,
+      "special_requirements": null
+    },
+    "breach_clauses": [
+      {
+        "responsible_party": null,
+        "breach_type": null,
+        "breach_description": null,
+        "penalty_calculation": null,
+        "penalty_rate": null,
+        "penalty_amount": null,
+        "penalty_cap": null,
+        "other_consequences": null
+      }
+    ],
+    "dispute_resolution": {
+      "primary_method": null,
+      "secondary_method": null,
+      "institution": null,
+      "applicable_law": null,
+      "jurisdiction": null
+    },
+    "evidence": {
+      "total_amount_cn_verification": null,
+      "payment_schedule_source": null
+    }
+  },
+  "_notes": null
+}
+
+字段说明：
+- total_amount和total_amount_cn都要提取，代码层会交叉验证
+- tax_inclusive：true表示含税，false表示不含税，null表示合同未明确
+- responsible_party：违约条款针对哪一方（"甲方"/"乙方"/"双方"）
+- breach_description：用一句话描述违约情形
+- penalty_cap：违约金上限（如"不超过合同总金额的10%"则填合同金额×0.1的结果字符串）
+
+## 合同文档
+
+{contract_content}

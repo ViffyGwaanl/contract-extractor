@@ -1,0 +1,73 @@
+## 任务：提取合同当事方信息
+
+从合同文档中提取所有当事方的详细信息和银行账户信息。
+
+{context_section}
+
+## 提取规则
+
+角色识别指南：
+- 甲方：通常是委托方、采购方、发包方、出租方、需求方
+- 乙方：通常是服务方、供应商、承包方、承租方、实施方
+- 丙方：可能是担保方、监理方、技术顾问方
+- 如果合同没有明确标注甲方乙方，根据业务角色判断
+
+信息提取优先级：
+1. 合同首部的当事方信息栏
+2. 合同签署页/盖章页
+3. 合同正文中提及的公司信息
+4. 如果首部和签署页信息不一致，以签署页为准
+
+特别注意：
+- company_name必须是完整的工商注册名称，不要用简称
+- short_name从合同中提取（通常在"以下简称'XX'"中）
+- 同一个当事方可能有多个联系人，全部提取
+
+## 输出格式
+
+{
+  "step": "step_2_parties",
+  "version": "3.0",
+  "data": {
+    "parties": [
+      {
+        "party_role": "甲方",
+        "role_description": null,
+        "company_name": null,
+        "short_name": null,
+        "unified_social_credit_code": null,
+        "address": null,
+        "legal_representative": null,
+        "contacts": [
+          {
+            "name": null,
+            "position": null,
+            "phone": null,
+            "email": null,
+            "is_primary": true
+          }
+        ]
+      }
+    ],
+    "bank_info": [
+      {
+        "party_role": "甲方",
+        "bank_name": null,
+        "account_no": null,
+        "account_name": null,
+        "tax_id": null
+      }
+    ]
+  },
+  "_notes": null
+}
+
+字段说明：
+- unified_social_credit_code：统一社会信用代码（18位），合同中有时写在当事方信息栏
+- contacts是数组：一个当事方可能有项目联系人、商务联系人等多个角色
+- bank_info中的party_role必须与parties中的party_role严格对应
+- 如果合同中没有银行信息，bank_info返回空数组
+
+## 合同文档
+
+{contract_content}

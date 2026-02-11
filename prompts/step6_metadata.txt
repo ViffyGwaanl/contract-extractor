@@ -1,0 +1,87 @@
+## 任务：生成元数据并执行整合验证
+
+基于前序步骤的提取结果，生成合同状态判断、数据质量评估和一致性验证报告。
+
+## 当前系统参数
+
+当前日期：{current_date}
+
+## 前序步骤提取结果
+
+{previous_results}
+
+## 验证规则
+
+请逐条检查以下验证规则，每条规则的检查结果必须在consistency_checks中体现：
+
+1. 金额一致性：payment_terms中各期金额之和是否等于total_amount（允许±1的误差）
+2. 日期逻辑：sign_date ≤ start_date ≤ end_date（如果这些字段都有值）
+3. 当事方完整性：parties数组至少包含2个元素
+4. 银行信息关联：bank_info中的party_role是否都能在parties中找到对应
+5. 违约条款关联：breach_clauses中的responsible_party是否都是合法的party_role
+6. 合同名称与类型一致：contract_name中的关键词是否与contract_type匹配
+7. 步骤完成度：哪些步骤完成了，哪些未完成
+
+## 状态判断逻辑
+
+根据当前日期{current_date}判断合同状态：
+- 无法确定有效期 → "未知"
+- 当前日期 < start_date → "未生效"
+- start_date ≤ 当前日期 ≤ end_date 且距end_date > 30天 → "有效"
+- start_date ≤ 当前日期 ≤ end_date 且距end_date ≤ 30天 → "即将到期"
+- 当前日期 > end_date → "已到期"
+
+## 输出格式
+
+{
+  "step": "step_6_metadata",
+  "version": "3.0",
+  "data": {
+    "contract_status": {
+      "status": null,
+      "status_reason": null,
+      "days_to_expiry": null,
+      "renewal_alert": false
+    },
+    "data_quality": {
+      "completeness_score": null,
+      "steps_completed": [],
+      "steps_failed": [],
+      "missing_critical_fields": [],
+      "confidence_level": null
+    },
+    "consistency_checks": [
+      {
+        "rule": "金额一致性",
+        "passed": null,
+        "detail": null
+      }
+    ],
+    "risk_flags": {
+      "overall_risk_level": null,
+      "flags": []
+    },
+    "critical_dates": [
+      {
+        "date": null,
+        "event": null,
+        "importance": null
+      }
+    ],
+    "human_review_required": false,
+    "human_review_reasons": []
+  },
+  "_notes": null
+}
+
+字段说明：
+- completeness_score：0到1之间的小数。计算方式：已填充的非null关键字段数 ÷ 总关键字段数
+- confidence_level："高"(>0.9)/"中"(0.7-0.9)/"低"(<0.7)
+- risk_flags.flags：每个元素是一句话描述一个风险点（如"合同金额超过100万但无违约金上限"）
+- critical_dates：从所有步骤中汇总的关键日期（签订日、生效日、到期日、付款日等），按日期排序
+- human_review_required：如果confidence_level为"低"或存在一致性检查未通过，设为true
+- human_review_reasons：需要人工审核的具体原因列表
+
+## 合同文档（用于回查验证）
+
+{contract_content}

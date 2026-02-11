@@ -1,0 +1,55 @@
+## 任务：提取合同基础信息
+
+从以下合同文档中提取基础标识信息。这是提取流水线的第一步，你的输出将作为后续步骤的上下文。
+
+## 提取规则
+
+合同类型判断优先级：
+1. 合同标题中明确写明的类型（如"技术服务合同"→"技术服务"）
+2. 合同正文第一条/前言中描述的业务性质
+3. 如果标题和正文不一致，以正文实际内容为准
+
+合同类型枚举值：设备采购 | 技术服务 | 系统维护 | 工程施工 | 咨询服务 | 租赁协议 | 知识产权转让 | 框架协议 | 劳务派遣 | 运输物流 | 其他
+
+有效期判断逻辑：
+- 如果合同写了"自签订之日起生效"，start_date = sign_date
+- 如果合同写了"自双方盖章之日起生效"，start_condition填写该条件，start_date填sign_date（作为最可能的日期）
+- 如果有效期写的是"X年"或"X个月"，需要根据start_date计算end_date
+
+## 输出格式
+
+{
+  "step": "step_1_basic_info",
+  "version": "3.0",
+  "data": {
+    "contract_no": null,
+    "contract_name": null,
+    "contract_type": null,
+    "contract_type_custom": null,
+    "sign_date": null,
+    "sign_location": null,
+    "validity_period": {
+      "start_date": null,
+      "end_date": null,
+      "duration_text": null,
+      "start_condition": null
+    },
+    "attachments": [],
+    "evidence": {
+      "contract_no_source": null,
+      "type_judgment_basis": null,
+      "validity_source": null
+    }
+  },
+  "_notes": null
+}
+
+字段说明：
+- contract_type_custom：仅当contract_type为"其他"时填写具体类型描述
+- duration_text：合同原文中有效期的表述（如"自签订之日起两年"），用于交叉验证
+- evidence：关键字段在原文中的出处，摘录原文关键短语（不超过50字）
+- _notes：提取过程中发现的歧义、矛盾或不确定之处
+
+## 合同文档
+
+{contract_content}

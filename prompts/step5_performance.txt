@@ -1,0 +1,105 @@
+## 任务：提取履约管理条款
+
+从合同文档中提取项目管理要求、特殊条款、风险控制条款和终止条款。
+
+{context_section}
+
+## 提取规则
+
+特殊条款分类提取：
+- 每种特殊条款独立提取，不要合并
+- 保密条款：注意保密期限是否超过合同有效期（常见为合同终止后X年）
+- 知识产权：重点关注"归属"和"使用权"的区别
+- 不可抗力：注意通知期限和举证要求
+- 终止条款：区分"单方解除权"和"协商解除"
+
+项目联系人提取规则：
+- 区分不同角色（项目经理、技术负责人、商务联系人）
+- 如果合同约定了联系人变更的通知义务，在_notes中记录
+
+合规要求提取：
+- 提取合同中明确引用的法律法规名称
+- 提取合同要求的资质证书、认证要求
+
+## 输出格式
+
+{
+  "step": "step_5_performance",
+  "version": "3.0",
+  "data": {
+    "project_contacts": [
+      {
+        "party_role": null,
+        "contact_type": null,
+        "name": null,
+        "position": null,
+        "phone": null,
+        "email": null,
+        "responsibilities": null
+      }
+    ],
+    "project_management": {
+      "management_approach": null,
+      "reporting_requirements": null,
+      "meeting_schedule": null,
+      "change_management_process": null
+    },
+    "confidentiality": {
+      "scope": null,
+      "duration": null,
+      "survives_termination": null,
+      "violations_penalty": null
+    },
+    "intellectual_property": {
+      "ownership": null,
+      "usage_rights": null,
+      "improvement_rights": null,
+      "pre_existing_ip": null
+    },
+    "data_protection": {
+      "data_security_requirements": null,
+      "data_retention_policy": null,
+      "cross_border_transfer": null,
+      "data_breach_notification": null
+    },
+    "force_majeure": {
+      "definition": null,
+      "notification_period": null,
+      "relief_scope": null,
+      "prolonged_force_majeure_termination": null
+    },
+    "termination_clauses": {
+      "mutual_termination_conditions": [],
+      "party_a_termination_rights": [],
+      "party_b_termination_rights": [],
+      "notice_period": null,
+      "post_termination_obligations": null,
+      "termination_compensation": null
+    },
+    "risk_management": {
+      "insurance_requirements": null,
+      "liability_cap": null,
+      "indemnification": null
+    },
+    "compliance_requirements": {
+      "applicable_laws": [],
+      "required_certifications": [],
+      "audit_rights": null
+    },
+    "other_special_terms": []
+  },
+  "_notes": null
+}
+
+字段说明：
+- survives_termination：保密义务是否在合同终止后继续有效（true/false/null）
+- pre_existing_ip：对各方既有知识产权的约定
+- prolonged_force_majeure_termination：不可抗力持续超过一定期限时的终止权约定
+- mutual_termination_conditions：双方协商一致可终止的条件
+- party_a/b_termination_rights：各方单方解除权的触发条件，每个条件一个数组元素
+- liability_cap：责任限额（如"不超过合同总金额"）
+- other_special_terms：不属于上述分类的其他特殊条款，每条一个字符串
+
+## 合同文档
+
+{contract_content}

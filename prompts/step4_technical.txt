@@ -1,0 +1,101 @@
+## 任务：提取技术内容
+
+从合同文档中提取技术实施相关的所有内容，包括服务范围、设备清单、技术标准、交付要求、验收标准和质保条款。
+
+{context_section}
+
+## 提取规则
+
+内容类型判断：
+- 合同类型包含"采购""设备"→ content_type填"设备采购"，重点提取items清单
+- 合同类型包含"服务""维护""运维"→ content_type填"技术服务"，重点提取scope_of_work和service_levels
+- 合同类型包含"咨询""设计"→ content_type填"咨询服务"，重点提取deliverables
+- 同时包含设备和服务→ content_type填"混合型"
+- 以上都不是→ content_type填"其他"
+
+items清单提取规则：
+- 按合同原文中的序号排列
+- unit_price和amount用字符串格式
+- 如果合同有附件清单/报价单，从附件内容中提取
+- 如果合同只有总价没有明细，items返回空数组，在_notes中说明
+
+验收标准细化：
+- 尽量区分功能验收、性能验收、文档验收
+- 如果合同只笼统写了"按国家相关标准验收"，原文照录
+
+## 输出格式
+
+{
+  "step": "step_4_technical",
+  "version": "3.0",
+  "data": {
+    "content_type": null,
+    "items": [
+      {
+        "seq_no": 1,
+        "category": null,
+        "name": null,
+        "model": null,
+        "specification": null,
+        "quantity": null,
+        "unit": null,
+        "unit_price": null,
+        "amount": null,
+        "description": null
+      }
+    ],
+    "scope_of_work": {
+      "summary": null,
+      "detailed_description": null,
+      "deliverables": [],
+      "excluded_scope": null
+    },
+    "technical_standards": [
+      {
+        "category": null,
+        "content": null,
+        "reference_standard": null
+      }
+    ],
+    "delivery_requirements": {
+      "location": null,
+      "deadline": null,
+      "milestone_schedule": [],
+      "delivery_method": null
+    },
+    "acceptance_criteria": {
+      "functional_testing": null,
+      "performance_testing": null,
+      "user_acceptance": null,
+      "documentation_requirements": null,
+      "training_requirements": null,
+      "acceptance_period_days": null
+    },
+    "warranty": {
+      "duration_months": null,
+      "start_condition": null,
+      "scope": null,
+      "exclusions": null,
+      "response_time": null
+    },
+    "service_levels": {
+      "service_scope": null,
+      "service_frequency": null,
+      "response_time": null,
+      "availability_requirement": null,
+      "performance_indicators": []
+    }
+  },
+  "_notes": null
+}
+
+字段说明：
+- quantity用数字类型，unit用字符串（"台""套""项""人月"等）
+- unit_price和amount用字符串格式保留精度
+- acceptance_period_days：验收期限天数（如"到货后15个工作日内验收"填15）
+- duration_months：质保月数，统一换算成月（如"两年"填24）
+- 与当前合同类型无关的字段填null（如服务合同的items填空数组）
+
+## 合同文档
+
+{contract_content}
